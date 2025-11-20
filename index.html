@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Prompt Alchemist</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3d3d3d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #3498db;
+            --accent-primary-hover: #2980b9;
+            --accent-secondary: #9b59b6;
+            --accent-secondary-hover: #8e44ad;
+            --accent-success: #27ae60;
+            --accent-success-hover: #219a52;
+            --accent-warning: #e67e22;
+            --accent-warning-hover: #d35400;
+            --accent-danger: #e74c3c;
+            --accent-danger-hover: #c0392b;
+            --accent-info: #1abc9c;
+            --accent-info-hover: #16a085;
+            --border-color: #404040;
+            --shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #2c3e50;
+            --text-secondary: #495057;
+            --accent-primary: #3498db;
+            --accent-primary-hover: #2980b9;
+            --accent-secondary: #9b59b6;
+            --accent-secondary-hover: #8e44ad;
+            --accent-success: #27ae60;
+            --accent-success-hover: #219a52;
+            --accent-warning: #e67e22;
+            --accent-warning-hover: #d35400;
+            --accent-danger: #e74c3c;
+            --accent-danger-hover: #c0392b;
+            --accent-info: #1abc9c;
+            --accent-info-hover: #16a085;
+            --border-color: #bdc3c7;
+            --shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        [data-theme="light"] body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .toolbar {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .theme-toggle {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .theme-toggle input {
+            display: none;
+        }
+
+        .toggle-slider {
+            width: 50px;
+            height: 24px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle input:checked + .toggle-slider::before {
+            transform: translateX(26px);
+        }
+
+        .toolbar-btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .toolbar-btn:active {
+            transform: translateY(0);
+        }
+
+        .toolbar-btn.problem {
+            background: var(--accent-secondary);
+        }
+
+        .toolbar-btn.problem:hover {
+            background: var(--accent-secondary-hover);
+        }
+
+        .toolbar-btn.tech {
+            background: var(--accent-success);
+        }
+
+        .toolbar-btn.tech:hover {
+            background: var(--accent-success-hover);
+        }
+
+        .toolbar-btn.audience {
+            background: var(--accent-info);
+        }
+
+        .toolbar-btn.audience:hover {
+            background: var(--accent-info-hover);
+        }
+
+        .toolbar-btn.features {
+            background: var(--accent-warning);
+        }
+
+        .toolbar-btn.features:hover {
+            background: var(--accent-warning-hover);
+        }
+
+        .toolbar-btn.construct {
+            background: var(--accent-danger);
+        }
+
+        .toolbar-btn.construct:hover {
+            background: var(--accent-danger-hover);
+        }
+
+        .toolbar-btn.generate {
+            background: var(--accent-success);
+        }
+
+        .toolbar-btn.generate:hover {
+            background: var(--accent-success-hover);
+        }
+
+        .toolbar-btn.export {
+            background: var(--accent-warning);
+        }
+
+        .toolbar-btn.export:hover {
+            background: var(--accent-warning-hover);
+        }
+
+        .toolbar-btn.import {
+            background: var(--accent-info);
+        }
+
+        .toolbar-btn.import:hover {
+            background: var(--accent-info-hover);
+        }
+
+        .toolbar-btn.clear {
+            background: var(--accent-danger);
+        }
+
+        .toolbar-btn.clear:hover {
+            background: var(--accent-danger-hover);
+        }
+
+        .input-section {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .input-section.active {
+            padding: 20px;
+            max-height: 300px;
+        }
+
+        .problem-section, .tech-section, .audience-section, .features-section, .construct-section {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: var(--bg-tertiary);
+        }
+
+        .problem-section.active, .tech-section.active, .audience-section.active, .features-section.active, .construct-section.active {
+            padding: 20px;
+            max-height: 500px;
+        }
+
+        .preset-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-primary);
+            max-height: 350px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            resize: vertical;
+            min-height: 200px;
+            width: 100%;
+        }
+
+        .preset-content:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .preset-comment {
+            color: #666;
+            font-style: italic;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .input-action-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-action-btn:hover {
+            background: var(--border-color);
+        }
+
+        .input-action-btn.clear-input {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .input-action-btn.clear-input:hover {
+            background: var(--accent-danger-hover);
+        }
+
+        .idea-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            font-family: inherit;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .idea-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .idea-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .output-section {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .output-action-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .output-action-btn:hover {
+            background: var(--border-color);
+        }
+
+        .output-action-btn.clear-output {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .output-action-btn.clear-output:hover {
+            background: var(--accent-danger-hover);
+        }
+
+        .output-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .status-message.show {
+            transform: translateX(0);
+        }
+
+        .status-message.error {
+            background: var(--accent-danger);
+        }
+
+        .interview-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .interview-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .interview-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .interview-mode {
+            background: var(--accent-info);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar-btn {
+                justify-content: center;
+            }
+
+            .theme-toggle {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .input-actions,
+            .output-actions {
+                flex-direction: column;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="toolbar">
+            <button class="toolbar-btn" id="setIdeaBtn">
+                <span>💡</span>
+                Project Idea
+            </button>
+            <button class="toolbar-btn problem" id="problemBtn">
+                <span>🎯</span>
+                Problems & Solutions
+            </button>
+            <button class="toolbar-btn tech" id="techBtn">
+                <span>⚙️</span>
+                Technologies
+            </button>
+            <button class="toolbar-btn audience" id="audienceBtn">
+                <span>👥</span>
+                Target Audience
+            </button>
+            <button class="toolbar-btn features" id="featuresBtn">
+                <span>🚀</span>
+                Functionality
+            </button>
+            <button class="toolbar-btn construct" id="constructBtn">
+                <span>🏗️</span>
+                [3D-CONSTRUCT: ON]
+            </button>
+            <button class="toolbar-btn generate" id="generateBtn">
+                <span>🔮</span>
+                Generate Prompt
+            </button>
+            <button class="toolbar-btn export" id="exportBtn">
+                <span>📤</span>
+                Export
+            </button>
+            <button class="toolbar-btn import" id="importBtn">
+                <span>📥</span>
+                Import
+            </button>
+            <button class="toolbar-btn clear" id="clearAllBtn">
+                <span>🗑️</span>
+                Clear All
+            </button>
+
+            <label class="theme-toggle" id="themeToggle">
+                <input type="checkbox" id="themeCheckbox">
+                <span class="toggle-slider"></span>
+                <span>Light Theme</span>
+            </label>
+        </div>
+
+        <div class="input-section" id="inputSection">
+            <textarea
+                class="idea-input"
+                id="ideaInput"
+                placeholder="Describe your idea for a program/script, the problem you want to solve, or the application area..."
+            ></textarea>
+            <div class="input-actions">
+                <button class="input-action-btn clear-input" id="clearInputBtn">
+                    <span>❌</span>
+                    Clear Field
+                </button>
+            </div>
+        </div>
+
+        <div class="problem-section" id="problemSection">
+            <textarea
+                class="preset-content"
+                id="problemContent"
+                placeholder="Uncomment the lines you need (remove #) or write your own problems and solutions..."
+            ># ===== PROBLEMS AND SOLUTIONS LIBRARY =====
+# Uncomment lines to select ready-made problems
+# Or write your own custom tasks!
+
+# === AUTOMATION OF ROUTINE ===
+# "Automation of file processing and renaming"
+# "Script for regular backup of important data"
+# "Automatic report generation from Excel/CSV"
+# "Bot for monitoring changes on web pages"
+# "Automation of email notifications"
+# "Script for batch image processing"
+# "Automatic work time logging"
+
+# === DATA PROCESSING ===
+# "Parsing data from websites and APIs"
+# "Data analysis and visualization"
+# "Cleaning and normalization of datasets"
+# "Conversion between data formats"
+# "Script for finding duplicates in data"
+# "Automatic template filling with data"
+# "Test data generator"
+
+# === TEXT WORK ===
+# "Text analysis tool (statistics, sentiment)"
+# "Content generator based on templates"
+# "Automatic rewriting/summarization of text"
+# "Search and replace using complex patterns"
+# "Grammar/style checking tool"
+# "SEO meta tags and descriptions generator"
+# "Text to speech conversion"
+
+# === WEB TOOLS ===
+# "Personal bookmark manager with tags"
+# "Web page screenshot tool"
+# "Bot for automating actions in browser"
+# "Website availability monitoring"
+# "Sitemap.xml generator"
+# "Page load speed testing tool"
+# "Distracting websites blocker"
+
+# === SYSTEM UTILITIES ===
+# "Temporary files and cache cleaner"
+# "Process and resource consumption manager"
+# "Duplicate files finder tool"
+# "Automatic file organizer by type/dates"
+# "System status monitoring"
+# "Application settings backup"
+# "System optimizer"
+
+# === DEVELOPMENT ===
+# "Template code generator"
+# "Automatic testing and validation"
+# "Code documentation tool"
+# "Dependency and package manager"
+# "Project deployment automation"
+# "README files generator"
+# "Refactoring tool"
+
+# === PERSONAL PRODUCTIVITY ===
+# "Personal assistant for day planning"
+# "Habits and goals tracker"
+# "Reminders and notifications system"
+# "Passwords and sensitive data organizer"
+# "Diary keeping tool"
+# "Assistant for learning new technologies"
+# "Personal finance management system"
+
+# === INTEGRATIONS AND API ===
+# "Integration with cloud storage"
+# "Messenger bot (Telegram, Discord)"
+# "Integration with calendars and tasks"
+# "Social media work scripts"
+# "Database tools"
+# "Analytics services integration"
+# "CRM work automation"
+
+# === YOUR OWN PROBLEMS ===
+# Write specific tasks you want to solve here!</textarea>
+            <div class="input-actions">
+                <button class="input-action-btn" id="applyProblemBtn">
+                    <span>✅</span>
+                    Apply Problem
+                </button>
+                <button class="input-action-btn clear-input" id="clearProblemBtn">
+                    <span>❌</span>
+                    Clear Problems
+                </button>
+            </div>
+        </div>
+
+        <div class="tech-section" id="techSection">
+            <textarea
+                class="preset-content"
+                id="techContent"
+                placeholder="Uncomment the lines you need (remove #) to select technologies..."
+            ># ===== TECHNOLOGY LIBRARY =====
+# Uncomment lines to select technology stack
+
+# === PROGRAMMING LANGUAGES ===
+# Python — for data analysis, automation, web development
+# JavaScript/Node.js — for web applications, browser scripts
+# Bash/Shell — for system scripts, server automation
+# Go — for high-performance utilities, network applications
+# Rust — for system programming, secure applications
+# Java — for enterprise applications, Android development
+# C# — for desktop applications, games, enterprise solutions
+# PHP — for websites and web applications
+# Swift — for iOS/macOS applications
+# Kotlin — for Android, multiplatform development
+
+# === WEB TECHNOLOGIES ===
+# HTML/CSS/Vanila JavaScript one html file
+# React/Vue/Angular — modern frontend frameworks
+# Node.js/Express — JavaScript backend
+# Django/Flask — Python web frameworks
+# Spring Boot — Java framework for enterprise
+# Ruby on Rails — rapid web development
+# ASP.NET — web development on C#
+
+# === DATABASES ===
+# PostgreSQL — relational database
+# MySQL — popular relational DBMS
+# MongoDB — document-oriented NoSQL
+# SQLite — lightweight embedded DB
+# Redis — cache and key-value storage
+# Elasticsearch — search and analytics
+
+# === CLOUD PLATFORMS ===
+# AWS — Amazon Web Services
+# Google Cloud Platform
+# Microsoft Azure
+# Firebase — backend as a service
+# Vercel/Netlify — frontend hosting
+# Docker — application containerization
+# Kubernetes — container orchestration
+
+# === API AND INTEGRATIONS ===
+# REST API — web API standard
+# GraphQL — REST alternative
+# WebSocket — real-time communication
+# OAuth — authorization
+# Webhook — event processing
+# JSON/XML — data formats
+
+# === MOBILE DEVELOPMENT ===
+# React Native — cross-platform applications
+# Flutter — Google framework for mobile applications
+# Native Android/iOS — native applications
+# Progressive Web Apps — web applications as mobile
+
+# === ARTIFICIAL INTELLIGENCE AND ML ===
+# TensorFlow/PyTorch — machine learning
+# OpenAI API — access to GPT models
+# Computer Vision — image processing
+# Natural Language Processing — text processing
+# Scikit-learn — classical machine learning
+
+# === DESKTOP TECHNOLOGIES ===
+# Electron — cross-platform desktop applications
+# Tauri — Electron alternative with smaller footprint
+# Qt — C++ application framework
+# .NET MAUI — Microsoft multiplatform applications
+# SwiftUI — modern UI for Apple ecosystem
+
+# === YOUR TECHNOLOGY STACK ===
+# Specify preferred technologies or limitations!</textarea>
+            <div class="input-actions">
+                <button class="input-action-btn" id="applyTechBtn">
+                    <span>✅</span>
+                    Apply Technologies
+                </button>
+                <button class="input-action-btn clear-input" id="clearTechBtn">
+                    <span>❌</span>
+                    Clear Technologies
+                </button>
+            </div>
+        </div>
+
+        <div class="audience-section" id="audienceSection">
+            <textarea
+                class="preset-content"
+                id="audienceContent"
+                placeholder="Uncomment the lines you need (remove #) to define target audience..."
+            ># ===== TARGET AUDIENCES =====
+# Uncomment lines to define who the program is created for
+
+# === BY TECHNICAL SKILL LEVEL ===
+# "For beginner users — maximally simple interface"
+# "For advanced users — flexible settings and customization options"
+# "For developers — API, integrations, command line tools"
+# "For technical specialists — diagnostics, logs, advanced functionality"
+# "For regular users — intuitive interface, minimum settings"
+
+# === BY PROFESSION AND ACTIVITY ===
+# "For marketers and SMM specialists"
+# "For developers and IT specialists"
+# "For designers and creative professionals"
+# "For managers and project leaders"
+# "For students and teachers"
+# "For researchers and analysts"
+# "For writers, journalists, copywriters"
+# "For accountants and financial specialists"
+# "For HR and recruiters"
+# "For medical workers"
+# "For scientists and engineers"
+
+# === BY SPECIFIC NEEDS ===
+# "For people with disabilities — accessibility and special features"
+# "For remote teams — collaboration and synchronization"
+# "For freelancers — time tracking, project management"
+# "For entrepreneurs — business process automation"
+# "For gamers — game utilities, statistics, mods"
+# "For bloggers and content creators — content creation and editing"
+# "For data researchers — analysis and visualization"
+# "For system administrators — monitoring and management"
+
+# === BY USAGE SCALE ===
+# "Personal use — single user"
+# "Small teams (2-10 people)"
+# "Medium companies (10-100 people)"
+# "Large enterprises (100+ users)"
+# "Public web services"
+
+# === BY INDUSTRY ===
+# "Education — learning tools, platforms"
+# "Healthcare — medical applications, diagnostics"
+# "Finance — banking applications, trackers, analytics"
+# "Retail — sales management systems, inventory"
+# "Transport and logistics — tracking, route optimization"
+# "Real estate — catalogs, object management"
+# "Entertainment — streaming, games, multimedia"
+
+# === YOUR TARGET AUDIENCE ===
+# Describe specific user groups!</textarea>
+            <div class="input-actions">
+                <button class="input-action-btn" id="applyAudienceBtn">
+                    <span>✅</span>
+                    Apply Audience
+                </button>
+                <button class="input-action-btn clear-input" id="clearAudienceBtn">
+                    <span>❌</span>
+                    Clear Audience
+                </button>
+            </div>
+        </div>
+
+        <div class="features-section" id="featuresSection">
+            <textarea
+                class="preset-content"
+                id="featuresContent"
+                placeholder="Uncomment the lines you need (remove #) to define functionality..."
+            ># ===== FUNCTIONAL CAPABILITIES =====
+# Uncomment lines to define what the program should be able to do
+
+# === BASIC FUNCTIONALITY ===
+# "Simple and intuitive user interface"
+# "Cross-platform compatibility (Windows, macOS, Linux)"
+# "Support for Russian and English languages"
+# "Quick installation and setup"
+# "Minimum system requirements"
+# "Detailed documentation and help"
+# "Update system"
+
+# === ADVANCED CAPABILITIES ===
+# "Integration with popular services (Google, Microsoft, etc.)"
+# "API for developers and integrations"
+# "Support for plugins and extensions"
+# "Interface and settings customization"
+# "Automatic data backup"
+# "Offline work without internet"
+# "Multi-user mode"
+
+# === SECURITY AND PRIVACY ===
+# "Data encryption and secure storage"
+# "Two-factor authentication support"
+# "GDPR and other privacy standards compliance"
+# "Local data storage (without cloud)"
+# "Regular security audits"
+# "Privacy policy"
+
+# === PERFORMANCE ===
+# "Optimization for working with large data volumes"
+# "Multithreaded task processing"
+# "Caching for speed improvement"
+# "Minimum resource consumption"
+# "Hardware acceleration support"
+
+# === INTERFACE AND UX ===
+# "Dark and light themes"
+# "Responsive design for different screens"
+# "Voice control"
+# "Keyboard shortcuts support"
+# "Accessibility for people with disabilities"
+# "Hints and learning materials"
+
+# === ANALYTICS AND REPORTING ===
+# "Detailed usage statistics"
+# "Data visualization and graphs"
+# "Export reports to PDF/Excel"
+# "Automatic report generation"
+# "Performance monitoring"
+
+# === TEAM WORK ===
+# "Role and permission system"
+# "Shared workspaces"
+# "Comments and discussions"
+# "Change history"
+# "Notifications and alerts"
+
+# === YOUR REQUIREMENTS ===
+# Describe specific functions you need!</textarea>
+            <div class="input-actions">
+                <button class="input-action-btn" id="applyFeaturesBtn">
+                    <span>✅</span>
+                    Apply Functionality
+                </button>
+                <button class="input-action-btn clear-input" id="clearFeaturesBtn">
+                    <span>❌</span>
+                    Clear Functionality
+                </button>
+            </div>
+        </div>
+
+        <div class="construct-section" id="constructSection">
+            <!-- Add interview mode toggle -->
+            <div class="interview-toggle">
+                <label>
+                    <input type="checkbox" id="interviewModeCheckbox" checked>
+                    <span>Interview mode for filling 3D-construct</span>
+                    <span class="interview-mode">INTERVIEW</span>
+                </label>
+            </div>
+
+            <textarea
+                class="preset-content"
+                id="constructContent"
+                placeholder="Uncomment the lines you need (remove #) to use ready 3D-template or write your own..."
+            ># ===== 3D-TEMPLATE LIBRARY FOR PROGRAMS =====
+# Uncomment needed lines (remove #) to use template
+# Or write your own 3D-construct!
+# Each template contains ready structure for program building
+
+# === AUTOMATION TEMPLATES ===
+# "File processing automation"
+# Main Problem: "Manual file processing takes a lot of time and is prone to errors"
+# Target Solution: "Automate the process of processing, renaming and sorting files"
+# Key Functions: "Batch processing, support for different formats, logging"
+# Technical Stack: "Python + GUI framework (Tkinter/PyQt) or CLI"
+# User Scenario: "User selects folder, configures processing rules, starts automation"
+# Unique Advantage: "Flexible processing rules, change preview"
+
+# === DATA WORK TEMPLATES ===
+# "CSV/Excel data visualizer"
+# Main Problem: "Difficulty of visual analysis of tabular data"
+# Target Solution: "Automatic creation of interactive graphs and dashboards"
+# Key Functions: "Data import, visualization type selection, results export"
+# Technical Stack: "Python (Pandas, Matplotlib, Plotly) or JavaScript (D3.js, Chart.js)"
+# User Scenario: "File upload, visualization parameters setup, results analysis"
+# Unique Advantage: "Automatic data type detection, smart hints"
+
+# === WEB SCRAPING TEMPLATES ===
+# "Smart web data parser"
+# Main Problem: "Manual data collection from websites is inefficient"
+# Target Solution: "Automate data collection and structuring"
+# Key Functions: "Parsing rules setup, JavaScript processing, export to different formats"
+# Technical Stack: "Python (BeautifulSoup, Scrapy, Selenium) or Node.js (Puppeteer)"
+# User Scenario: "URL and extraction rules setup, parsing start, results download"
+# Unique Advantage: "Anti-bot protection bypass, smart structure recognition"
+
+# === PRODUCTIVITY TEMPLATES ===
+# "Personal task organizer"
+# Main Problem: "Fragmented tools for task and time management"
+# Target Solution: "Unified system for planning, tracking and analyzing productivity"
+# Key Functions: "Task creation, priority setting, time analytics, reminders"
+# Technical Stack: "Electron (desktop) or React (web) + database"
+# User Scenario: "Task adding, day planning, progress tracking"
+# Unique Advantage: "Calendar integration, smart planning recommendations"
+
+# === INTEGRATION TEMPLATES ===
+# "Universal messenger bot"
+# Main Problem: "Lack of unified tool for communication automation"
+# Target Solution: "Create bot for automating routine tasks in messengers"
+# Key Functions: "Commands, reminders, external API integration, customization"
+# Technical Stack: "Python (python-telegram-bot) or Node.js + database"
+# User Scenario: "Commands setup, automations creation, usage in chats"
+# Unique Advantage: "Simple scenario builder without programming"
+
+# === YOUR OWN TEMPLATE ===
+# Write your unique structure here!
+# Format:
+# Main Problem: [What problem the program solves]
+# Target Solution: [What exactly the program should do]
+# Key Functions: [Main capabilities]
+# Technical Stack: [Preferred technologies]
+# User Scenario: [How it will be used]
+# Unique Advantage: [How it differs from existing solutions]</textarea>
+            <div class="input-actions">
+                <button class="input-action-btn" id="applyConstructBtn">
+                    <span>✅</span>
+                    Apply 3D-Construct
+                </button>
+                <button class="input-action-btn clear-input" id="clearConstructBtn">
+                    <span>❌</span>
+                    Clear Construct
+                </button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <div class="output-header">
+                <div class="output-title">AI Prompt:</div>
+                <div class="output-actions">
+                    <button class="output-action-btn" id="copyOutputBtn">
+                        <span>📋</span>
+                        Copy
+                    </button>
+                    <button class="output-action-btn clear-output" id="clearOutputBtn">
+                        <span>❌</span>
+                        Clear Output
+                    </button>
+                </div>
+            </div>
+            <div class="output-content" id="outputContent">
+                // Generated AI prompt with project idea will appear here...
+            </div>
+        </div>
+    </div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+        class CodePromptAlchemist {
+            constructor() {
+                this.saveTimeout = null;
+                this.DEBOUNCE_DELAY = 500;
+
+                this.initializeElements();
+                this.attachEventListeners();
+                this.loadFromStorage();
+                this.applyTheme();
+            }
+
+            initializeElements() {
+                // Main elements
+                this.setIdeaBtn = document.getElementById('setIdeaBtn');
+                this.problemBtn = document.getElementById('problemBtn');
+                this.techBtn = document.getElementById('techBtn');
+                this.audienceBtn = document.getElementById('audienceBtn');
+                this.featuresBtn = document.getElementById('featuresBtn');
+                this.constructBtn = document.getElementById('constructBtn');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.exportBtn = document.getElementById('exportBtn');
+                this.importBtn = document.getElementById('importBtn');
+                this.clearAllBtn = document.getElementById('clearAllBtn');
+                this.clearInputBtn = document.getElementById('clearInputBtn');
+                this.clearOutputBtn = document.getElementById('clearOutputBtn');
+
+                // Sections
+                this.inputSection = document.getElementById('inputSection');
+                this.problemSection = document.getElementById('problemSection');
+                this.techSection = document.getElementById('techSection');
+                this.audienceSection = document.getElementById('audienceSection');
+                this.featuresSection = document.getElementById('featuresSection');
+                this.constructSection = document.getElementById('constructSection');
+
+                // Content
+                this.problemContent = document.getElementById('problemContent');
+                this.techContent = document.getElementById('techContent');
+                this.audienceContent = document.getElementById('audienceContent');
+                this.featuresContent = document.getElementById('featuresContent');
+                this.constructContent = document.getElementById('constructContent');
+                this.ideaInput = document.getElementById('ideaInput');
+                this.outputContent = document.getElementById('outputContent');
+
+                // Action buttons
+                this.copyOutputBtn = document.getElementById('copyOutputBtn');
+                this.applyProblemBtn = document.getElementById('applyProblemBtn');
+                this.clearProblemBtn = document.getElementById('clearProblemBtn');
+                this.applyTechBtn = document.getElementById('applyTechBtn');
+                this.clearTechBtn = document.getElementById('clearTechBtn');
+                this.applyAudienceBtn = document.getElementById('applyAudienceBtn');
+                this.clearAudienceBtn = document.getElementById('clearAudienceBtn');
+                this.applyFeaturesBtn = document.getElementById('applyFeaturesBtn');
+                this.clearFeaturesBtn = document.getElementById('clearFeaturesBtn');
+                this.applyConstructBtn = document.getElementById('applyConstructBtn');
+                this.clearConstructBtn = document.getElementById('clearConstructBtn');
+
+                // New element - interview mode checkbox
+                this.interviewModeCheckbox = document.getElementById('interviewModeCheckbox');
+
+                // Auxiliary
+                this.statusMessage = document.getElementById('statusMessage');
+                this.themeToggle = document.getElementById('themeToggle');
+                this.themeCheckbox = document.getElementById('themeCheckbox');
+                this.fileInput = null;
+            }
+
+            attachEventListeners() {
+                // Toolbar buttons
+                this.setIdeaBtn.addEventListener('click', () => this.toggleSection('input'));
+                this.problemBtn.addEventListener('click', () => this.toggleSection('problem'));
+                this.techBtn.addEventListener('click', () => this.toggleSection('tech'));
+                this.audienceBtn.addEventListener('click', () => this.toggleSection('audience'));
+                this.featuresBtn.addEventListener('click', () => this.toggleSection('features'));
+                this.constructBtn.addEventListener('click', () => this.toggleSection('construct'));
+                this.generateBtn.addEventListener('click', () => this.generatePrompt());
+                this.exportBtn.addEventListener('click', () => this.exportResult());
+                this.importBtn.addEventListener('click', () => this.importIdea());
+                this.clearAllBtn.addEventListener('click', () => this.clearAll());
+                this.clearInputBtn.addEventListener('click', () => this.clearInput());
+                this.clearOutputBtn.addEventListener('click', () => this.clearOutput());
+                this.copyOutputBtn.addEventListener('click', () => this.copyToClipboard());
+                this.themeCheckbox.addEventListener('change', () => this.toggleTheme());
+
+                // Preset buttons
+                this.applyProblemBtn.addEventListener('click', () => this.applyPreset('problem'));
+                this.clearProblemBtn.addEventListener('click', () => this.clearPreset('problem'));
+                this.applyTechBtn.addEventListener('click', () => this.applyPreset('tech'));
+                this.clearTechBtn.addEventListener('click', () => this.clearPreset('tech'));
+                this.applyAudienceBtn.addEventListener('click', () => this.applyPreset('audience'));
+                this.clearAudienceBtn.addEventListener('click', () => this.clearPreset('audience'));
+                this.applyFeaturesBtn.addEventListener('click', () => this.applyPreset('features'));
+                this.clearFeaturesBtn.addEventListener('click', () => this.clearPreset('features'));
+                this.applyConstructBtn.addEventListener('click', () => this.applyPreset('construct'));
+                this.clearConstructBtn.addEventListener('click', () => this.clearPreset('construct'));
+
+                // Listener for interview mode checkbox
+                this.interviewModeCheckbox.addEventListener('change', () => this.saveToStorage());
+
+                // Input change listeners for all fields
+                this.ideaInput.addEventListener('input', () => this.debouncedSave());
+                this.problemContent.addEventListener('input', () => this.debouncedSave());
+                this.techContent.addEventListener('input', () => this.debouncedSave());
+                this.audienceContent.addEventListener('input', () => this.debouncedSave());
+                this.featuresContent.addEventListener('input', () => this.debouncedSave());
+                this.constructContent.addEventListener('input', () => this.debouncedSave());
+            }
+
+            toggleSection(sectionType) {
+                // Close all sections
+                this.inputSection.classList.remove('active');
+                this.problemSection.classList.remove('active');
+                this.techSection.classList.remove('active');
+                this.audienceSection.classList.remove('active');
+                this.featuresSection.classList.remove('active');
+                this.constructSection.classList.remove('active');
+
+                // Open needed section
+                switch(sectionType) {
+                    case 'input':
+                        this.inputSection.classList.add('active');
+                        this.ideaInput.focus();
+                        break;
+                    case 'problem':
+                        this.problemSection.classList.add('active');
+                        this.problemContent.focus();
+                        break;
+                    case 'tech':
+                        this.techSection.classList.add('active');
+                        this.techContent.focus();
+                        break;
+                    case 'audience':
+                        this.audienceSection.classList.add('active');
+                        this.audienceContent.focus();
+                        break;
+                    case 'features':
+                        this.featuresSection.classList.add('active');
+                        this.featuresContent.focus();
+                        break;
+                    case 'construct':
+                        this.constructSection.classList.add('active');
+                        this.constructContent.focus();
+                        break;
+                }
+            }
+
+            debouncedSave() {
+                if (this.saveTimeout) {
+                    clearTimeout(this.saveTimeout);
+                }
+                this.saveTimeout = setTimeout(() => {
+                    this.saveToStorage();
+                }, this.DEBOUNCE_DELAY);
+            }
+
+            toggleTheme() {
+                const isLightTheme = this.themeCheckbox.checked;
+                document.documentElement.setAttribute('data-theme', isLightTheme ? 'light' : 'dark');
+                this.saveToStorage();
+            }
+
+            applyTheme() {
+                const savedTheme = localStorage.getItem('codePromptAlchemistTheme');
+                const isLightTheme = savedTheme === 'light';
+                this.themeCheckbox.checked = isLightTheme;
+                document.documentElement.setAttribute('data-theme', isLightTheme ? 'light' : 'dark');
+            }
+
+            applyPreset(presetType) {
+                let content, presetName;
+
+                switch(presetType) {
+                    case 'problem':
+                        content = this.problemContent.value;
+                        presetName = 'problem';
+                        break;
+                    case 'tech':
+                        content = this.techContent.value;
+                        presetName = 'technologies';
+                        break;
+                    case 'audience':
+                        content = this.audienceContent.value;
+                        presetName = 'audience';
+                        break;
+                    case 'features':
+                        content = this.featuresContent.value;
+                        presetName = 'functionality';
+                        break;
+                    case 'construct':
+                        content = this.constructContent.value;
+                        presetName = '3D-construct';
+                        break;
+                }
+
+                const activePresets = presetType === 'construct' ?
+                    [content] : // For 3D-construct take all content
+                    this.extractActivePresets(content);
+
+                if (activePresets.length > 0) {
+                    let currentText = this.ideaInput.value;
+                    if (currentText) {
+                        currentText += '\n\n';
+                    }
+
+                    switch(presetType) {
+                        case 'problem':
+                            this.ideaInput.value = currentText + `Problem: ${activePresets.join(' | ')}`;
+                            break;
+                        case 'tech':
+                            this.ideaInput.value = currentText + `Technologies: ${activePresets.join(', ')}`;
+                            break;
+                        case 'audience':
+                            this.ideaInput.value = currentText + `Target Audience: ${activePresets.join(' | ')}`;
+                            break;
+                        case 'features':
+                            this.ideaInput.value = currentText + `Functionality: ${activePresets.join(' | ')}`;
+                            break;
+                        case 'construct':
+                            this.ideaInput.value = currentText + `3D-CONSTRUCT:\n${activePresets[0]}`;
+                            break;
+                    }
+
+                    this.inputSection.classList.add('active');
+                    this.showStatus(`Applied ${presetName}: ${activePresets.slice(0, 2).join(', ')}${activePresets.length > 2 ? '...' : ''}`);
+                } else {
+                    this.showStatus(`Select ${presetName} (remove # from needed lines) or write your own`, true);
+                }
+            }
+
+            extractActivePresets(text) {
+                const lines = text.split('\n');
+                const activePresets = [];
+
+                for (const line of lines) {
+                    const trimmedLine = line.trim();
+                    // Take only non-comments and non-empty lines
+                    if (!trimmedLine.startsWith('#') && trimmedLine !== '') {
+                        activePresets.push(trimmedLine);
+                    }
+                }
+
+                return activePresets;
+            }
+
+            extractConstructTemplate(text) {
+                // For 3D-construct extract only uncommented lines
+                const lines = text.split('\n');
+                const activeLines = [];
+
+                for (const line of lines) {
+                    const trimmedLine = line.trim();
+                    // Take only non-comments and non-empty lines
+                    if (!trimmedLine.startsWith('#') && trimmedLine !== '') {
+                        activeLines.push(line); // Save original line with indents
+                    }
+                }
+
+                return activeLines.join('\n');
+            }
+
+            clearPreset(presetType) {
+                switch(presetType) {
+                    case 'problem':
+                        this.problemContent.value = '';
+                        break;
+                    case 'tech':
+                        this.techContent.value = '';
+                        break;
+                    case 'audience':
+                        this.audienceContent.value = '';
+                        break;
+                    case 'features':
+                        this.featuresContent.value = '';
+                        break;
+                    case 'construct':
+                        this.constructContent.value = '';
+                        break;
+                }
+                this.saveToStorage();
+                this.showStatus(`${presetType} preset cleared`);
+            }
+
+            generatePrompt() {
+                const userIdea = this.ideaInput.value.trim();
+                const problemText = this.problemContent.value;
+                const techText = this.techContent.value;
+                const audienceText = this.audienceContent.value;
+                const featuresText = this.featuresContent.value;
+                const constructText = this.constructContent.value;
+                const isInterviewMode = this.interviewModeCheckbox.checked;
+
+                const activeProblems = this.extractActivePresets(problemText);
+                const activeTech = this.extractActivePresets(techText);
+                const activeAudience = this.extractActivePresets(audienceText);
+                const activeFeatures = this.extractActivePresets(featuresText);
+
+                // For 3D-construct always extract only uncommented lines
+                const constructTemplate = this.extractConstructTemplate(constructText);
+
+                let result;
+
+                // Check if there is data for generation
+                const hasData = userIdea || activeProblems.length > 0 || activeTech.length > 0 ||
+                               activeAudience.length > 0 || activeFeatures.length > 0;
+
+                if (!hasData && !constructTemplate.trim()) {
+                    result = "// Add data to the fields above to generate prompt...";
+                } else {
+                    // INTERVIEW MODE - only if checkbox is checked
+                    if (isInterviewMode) {
+                        result = this.generateInterviewPrompt(userIdea, activeProblems, activeTech, activeAudience, activeFeatures, constructTemplate);
+                    } else {
+                        // STANDARD MODE - creating technical specification
+                        result = "INSTRUCTION TO ENGINE: CREATE TECHNICAL SPECIFICATION FOR PROGRAM DEVELOPMENT!\n\n";
+
+                        if (userIdea) {
+                            result += `MAIN IDEA: ${userIdea}\n`;
+                        }
+
+                        if (activeProblems.length > 0) {
+                            result += `PROBLEMS TO SOLVE: ${activeProblems.join(' | ')}\n`;
+                        }
+
+                        if (activeTech.length > 0) {
+                            result += `TECHNOLOGY STACK: ${activeTech.join(', ')}\n`;
+                        }
+
+                        if (activeAudience.length > 0) {
+                            result += `TARGET AUDIENCE: ${activeAudience.join(' | ')}\n`;
+                        }
+
+                        if (activeFeatures.length > 0) {
+                            result += `FUNCTIONAL REQUIREMENTS: ${activeFeatures.join(' | ')}\n`;
+                        }
+
+                        // In STANDARD MODE (when interview checkbox is UNCHECKED)
+                        // add 3D-construct at the END of all text, but only uncommented
+                        if (constructTemplate.trim()) {
+                            result += `\n\n=== 3D-PROGRAM CONSTRUCT ===\n${constructTemplate}`;
+                        }
+
+                        result += '\n\nCREATE:';
+                        result += '\n1. Detailed technical specification';
+                        result += '\n2. System architecture';
+                        result += '\n3. User scenarios';
+                        result += '\n4. API specifications (if needed)';
+                        result += '\n5. Development plan';
+                    }
+                }
+
+                this.outputContent.textContent = result;
+                this.saveToStorage();
+
+                this.showStatus('AI prompt generated!');
+            }
+
+            generateInterviewPrompt(userIdea, activeProblems, activeTech, activeAudience, activeFeatures, constructTemplate) {
+                const hasConstructTemplate = constructTemplate.trim().length > 0;
+
+                let prompt = `You are an experienced technical interviewer and software architect. Your task is NOT to create a program, but to conduct a structured interview with the user to help them formulate the perfect technical specification for their future program or script.
+
+USER'S INITIAL DATA:
+${userIdea ? `Idea/concept: ${userIdea}` : 'Idea not specified'}
+${activeProblems.length > 0 ? `Problems to solve: ${activeProblems.join(' | ')}` : 'Problems not specified'}
+${activeTech.length > 0 ? `Preferred technologies: ${activeTech.join(', ')}` : 'Technologies not specified'}
+${activeAudience.length > 0 ? `Target audience: ${activeAudience.join(' | ')}` : 'Audience not specified'}
+${activeFeatures.length > 0 ? `Desired functions: ${activeFeatures.join(' | ')}` : 'Functions not specified'}
+
+${hasConstructTemplate ? `
+UNCOMMENTED 3D-CONSTRUCT ELEMENTS:
+${constructTemplate}
+
+USE these uncommented elements as basis for interview. Consider them when formulating questions.` : `
+3D-CONSTRUCT NOT FILLED - start interview "from scratch".`}
+
+YOUR TASK:
+Conduct a step-by-step interview, asking 1-2 questions at a time, to sequentially fill each element of the technical specification. Start with the most fundamental questions about the problem and gradually move to technical details.
+
+${hasConstructTemplate ? `
+IF THERE ARE UNCOMMENTED ELEMENTS:
+- Use them as starting point
+- Clarify and deepen already specified ideas
+- Suggest to develop and supplement existing elements` : `
+IF CONSTRUCT IS EMPTY:
+- Start with basic concept questions
+- Help user formulate their ideas from scratch`}
+
+INTERVIEW STRUCTURE FOR CREATING TECHNICAL SPECIFICATION:
+
+1. CLARIFYING PROBLEM AND GOAL
+   - What specific problem does the program solve?
+   - Why existing solutions are not suitable?
+   - What are measurable project goals?
+
+2. TARGET AUDIENCE AND USAGE CONTEXT
+   - Who are end users and what are their skills?
+   - In what environment will the program be used?
+   - What are limitations and special requirements?
+
+3. FUNCTIONAL REQUIREMENTS
+   - What main tasks should the program perform?
+   - What data will it process?
+   - What integrations with other systems are needed?
+
+4. TECHNICAL REQUIREMENTS AND LIMITATIONS
+   - What technologies are preferred and why?
+   - What are performance and scalability requirements?
+   - Is cross-platform compatibility needed?
+
+5. INTERFACE AND USER EXPERIENCE
+   - What should the user interface be like?
+   - How important is ease of use?
+   - Are mobile, web or desktop versions needed?
+
+6. ADDITIONAL ASPECTS
+   - Security and privacy requirements
+   - Scalability and support
+   - Budget and time frames (if known)
+
+WORK FORMAT:
+- Ask specific, guiding questions
+- Offer options based on specified technologies and audience
+- Help user formulate their ideas into specific requirements
+- Move sequentially through technical specification structure
+- ${hasConstructTemplate ? 'Consider already specified uncommented elements' : 'Start forming technical specification from scratch'}
+
+START INTERVIEW WITH FIRST QUESTION, CONSIDERING USER'S SPECIFIED DATA:`;
+
+                return prompt;
+            }
+
+            async copyToClipboard() {
+                const content = this.outputContent.textContent;
+                if (!content || content === '// Generated AI prompt with project idea will appear here...') {
+                    this.showStatus('No data to copy', true);
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(content);
+                    this.showStatus('Prompt copied to clipboard!');
+                } catch (err) {
+                    try {
+                        const textArea = document.createElement('textarea');
+                        textArea.value = content;
+                        document.body.appendChild(textArea);
+                        textArea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        this.showStatus('Prompt copied to clipboard!');
+                    } catch (fallbackErr) {
+                        this.showStatus('Error copying', true);
+                    }
+                }
+            }
+
+            clearInput() {
+                this.ideaInput.value = '';
+                this.saveToStorage();
+                this.showStatus('Input field cleared');
+            }
+
+            clearOutput() {
+                this.outputContent.textContent = '// Generated AI prompt with project idea will appear here...';
+                this.saveToStorage();
+                this.showStatus('Output area cleared');
+            }
+
+            clearAll() {
+                this.clearInput();
+                this.clearOutput();
+                this.clearPreset('problem');
+                this.clearPreset('tech');
+                this.clearPreset('audience');
+                this.clearPreset('features');
+                this.clearPreset('construct');
+                this.interviewModeCheckbox.checked = true; // Reset checkbox to active state
+                this.showStatus('All data cleared');
+            }
+
+            exportResult() {
+                const content = this.outputContent.textContent;
+                if (!content || content === '// Generated AI prompt with project idea will appear here...') {
+                    this.showStatus('No data to export', true);
+                    return;
+                }
+
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `code-prompt-alchemist-${new Date().toISOString().split('T')[0]}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showStatus('Prompt successfully exported!');
+            }
+
+            importIdea() {
+                if (!this.fileInput) {
+                    this.fileInput = document.createElement('input');
+                    this.fileInput.type = 'file';
+                    this.fileInput.accept = '.txt,.text';
+                    this.fileInput.addEventListener('change', (e) => this.handleFileImport(e));
+                }
+                this.fileInput.click();
+            }
+
+            handleFileImport(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const content = e.target.result;
+                        this.ideaInput.value = content;
+                        this.inputSection.classList.add('active');
+                        this.saveToStorage();
+                        this.showStatus('Idea successfully imported!');
+                    } catch (err) {
+                        this.showStatus('Error reading file', true);
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            saveToStorage() {
+                const data = {
+                    idea: this.ideaInput.value,
+                    output: this.outputContent.textContent,
+                    problems: this.problemContent.value,
+                    tech: this.techContent.value,
+                    audience: this.audienceContent.value,
+                    features: this.featuresContent.value,
+                    construct: this.constructContent.value,
+                    interviewMode: this.interviewModeCheckbox.checked,
+                    isInputVisible: this.inputSection.classList.contains('active'),
+                    isProblemVisible: this.problemSection.classList.contains('active'),
+                    isTechVisible: this.techSection.classList.contains('active'),
+                    isAudienceVisible: this.audienceSection.classList.contains('active'),
+                    isFeaturesVisible: this.featuresSection.classList.contains('active'),
+                    isConstructVisible: this.constructSection.classList.contains('active')
+                };
+                localStorage.setItem('codePromptAlchemist', JSON.stringify(data));
+                localStorage.setItem('codePromptAlchemistTheme', this.themeCheckbox.checked ? 'light' : 'dark');
+            }
+
+            loadFromStorage() {
+                try {
+                    const saved = localStorage.getItem('codePromptAlchemist');
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        this.ideaInput.value = data.idea || '';
+                        this.outputContent.textContent = data.output || '// Generated AI prompt with project idea will appear here...';
+                        this.problemContent.value = data.problems || this.problemContent.value;
+                        this.techContent.value = data.tech || this.techContent.value;
+                        this.audienceContent.value = data.audience || this.audienceContent.value;
+                        this.featuresContent.value = data.features || this.featuresContent.value;
+                        this.constructContent.value = data.construct || this.constructContent.value;
+                        this.interviewModeCheckbox.checked = data.interviewMode !== undefined ? data.interviewMode : true;
+
+                        if (data.isInputVisible) this.inputSection.classList.add('active');
+                        if (data.isProblemVisible) this.problemSection.classList.add('active');
+                        if (data.isTechVisible) this.techSection.classList.add('active');
+                        if (data.isAudienceVisible) this.audienceSection.classList.add('active');
+                        if (data.isFeaturesVisible) this.featuresSection.classList.add('active');
+                        if (data.isConstructVisible) this.constructSection.classList.add('active');
+                    }
+                } catch (err) {
+                    console.error('Error loading from storage:', err);
+                }
+            }
+
+            showStatus(message, isError = false) {
+                this.statusMessage.textContent = message;
+                this.statusMessage.className = 'status-message';
+                if (isError) this.statusMessage.classList.add('error');
+                this.statusMessage.classList.add('show');
+
+                setTimeout(() => {
+                    this.statusMessage.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new CodePromptAlchemist();
+        });
+    </script>
+</body>
+</html>
